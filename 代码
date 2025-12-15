@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工程企业管理系统</title>
+    <!-- Element Plus CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+        }
+        
+        .el-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .system-title {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .el-aside {
+            background-color: #304156;
+            transition: width 0.3s;
+            box-shadow: 2px 0 6px rgba(0,0,0,0.1);
+        }
+        
+        .el-menu {
+            border-right: none;
+        }
+        
+        .el-menu-item {
+            color: #bfcbd9;
+            transition: all 0.3s;
+        }
+        
+        .el-menu-item:hover {
+            background-color: #263445;
+            color: #ffffff;
+        }
+        
+        .el-menu-item.is-active {
+            background-color: #1890ff;
+            color: #ffffff;
+        }
+        
+        .el-main {
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+        
+        .el-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px 0 rgba(0,0,0,0.1);
+            border: none;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1890ff;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .operation-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .el-table {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            width: 400px;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .role-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .admin-tag {
+            background-color: #f0f9ff;
+            color: #1890ff;
+            border: 1px solid #1890ff;
+        }
+        
+        .user-tag {
+            background-color: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #52c41a;
+        }
+        
+        .upload-demo {
+            width: 100%;
+        }
+        
+        .location-tag {
+            background-color: #f0f9ff;
+            color: #1890ff;
+            border: 1px solid #1890ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .warehouse-tag {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .site-tag {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .office-tag {
+            background-color: #fff7e6;
+            color: #fa8c16;
+        }
+        
+        .other-tag {
+            background-color: #f9f0ff;
+            color: #722ed1;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 登录页面 -->
+        <div v-if="!isLoggedIn" class="login-container">
+            <div class="login-box">
+                <h2 class="login-title">工程企业管理系统</h2>
+                <el-form :model="loginForm" :rules="loginRules" ref="loginFormRef">
+                    <el-form-item prop="username">
+                        <el-input v-model="loginForm.username" placeholder="请输入用户名" 
+                                 prefix-icon="el-icon-user" size="large"></el-input>
+                    </el-form-item>
+                    <el-form-item prop="password">
+                        <el-input v-model="loginForm.password" type="password" placeholder="请输入密码"
+                                 prefix-icon="el-icon-lock" size="large" show-password></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="handleLogin" style="width:100%;" size="large">
+                            登录系统
+                        </el-button>
+                    </el-form-item>
+                    <el-form-item>
+                        <div style="text-align:center;color:#666;font-size:14px;">
+                            <p>提示：管理员账号: admin / password</p>
+                            <p>普通员工账号: user / 任意密码</p>
+                        </div>
+                    </el-form-item>
+                </el-form>
+            </div>
+        </div>
+        
+        <!-- 主系统界面 -->
+        <el-container v-else>
+            <el-header>
+                <div class="header-left">
+                    <div class="system-title">工程企业管理系统</div>
+                    <div class="user-info">
+                        <span>当前用户：{{ currentUser.username }}</span>
+                        <span class="role-tag" :class="currentUser.role === 'admin' ? 'admin-tag' : 'user-tag'">
+                            {{ currentUser.role === 'admin' ? '管理员' : '普通员工' }}
+                        </span>
+                    </div>
+                </div>
+                <el-button type="text" @click="handleLogout" style="color:white;">
+                    <i class="el-icon-switch-button"></i> 退出登录
+                </el-button>
+            </el-header>
+            
+            <el-container>
+                <!-- 侧边栏导航 -->
+                <el-aside width="220px">
+                    <el-menu
+                        :default-active="activeMenu"
+                        background-color="#304156"
+                        text-color="#bfcbd9"
+                        active-text-color="#ffffff"
+                        router
+                        @select="handleMenuSelect">
+                        <el-menu-item index="dashboard">
+                            <i class="el-icon-s-data"></i>
+                            <span>系统仪表盘</span>
+                        </el-menu-item>
+                        
+                        <el-menu-item index="materials" v-if="currentUser.role === 'admin'">
+                            <i class="el-icon-box"></i>
+                            <span>材料管理</span>
+                        </el-menu-item>
+                        
+                        <el-menu-item index="locations" v-if="currentUser.role === 'admin'">
+                            <i class="el-icon-location-information"></i>
+                            <span>地点管理</span>
+                        </el-menu-item>
+                        
+                        <el-menu-item index="transfers" v-if="currentUser.role === 'admin'">
+                            <i class="el-icon-truck"></i>
+                            <span>物资转运</span>
+                        </el-menu-item>
+                        
+                        <el-menu-item index="machines">
+                            <i class="el-icon-s-cooperation"></i>
+                            <span>机械管理</span>
+                        </el-menu-item>
+                    </el-menu>
+                </el-aside>
+                
+                <!-- 主内容区 -->
+                <el-main>
+                    <!-- 仪表盘页面 -->
+                    <div v-if="activeMenu === 'dashboard'">
+                        <h2 style="margin-bottom:20px;">📊 系统概览</h2>
+                        <div class="dashboard-cards">
+                            <div class="stat-card">
+                                <div class="stat-value">{{ materials.length }}</div>
+                                <div class="stat-label">材料种类</div>
+                                <i class="el-icon-box" style="font-size:40px;color:#1890ff;margin-top:10px;"></i>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{{ todayTransfersCount }}</div>
+                                <div class="stat-label">今日转运次数</div>
+                                <i class="el-icon-truck" style="font-size:40px;color:#52c41a;margin-top:10px;"></i>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{{ totalMachineHours }}</div>
+                                <div class="stat-label">机械总工时(小时)</div>
+                                <i class="el-icon-s-cooperation" style="font-size:40px;color:#faad14;margin-top:10px;"></i>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">{{ locationCount }}</div>
+                                <div class="stat-label">存放地点数量</div>
+                                <i class="el-icon-location" style="font-size:40px;color:#f5222d;margin-top:10px;"></i>
+                            </div>
+                        </div>
+                        
+                        <el-card>
+                            <template #header>
+                                <span>📈 快速操作</span>
+                            </template>
+                            <div style="display:flex;gap:15px;">
+                                <el-button type="primary" @click="activeMenu = 'materials'" 
+                                         v-if="currentUser.role === 'admin'">
+                                    管理材料
+                                </el-button>
+                                <el-button type="success" @click="activeMenu = 'locations'"
+                                         v-if="currentUser.role === 'admin'">
+                                    管理地点
+                                </el-button>
+                                <el-button type="warning" @click="activeMenu = 'transfers'"
+                                         v-if="currentUser.role === 'admin'">
+                                    查看物资转运
+                                </el-button>
+                                <el-button type="info" @click="activeMenu = 'machines'">
+                                    机械管理中心
+                                </el-button>
+                            </div>
+                        </el-card>
+                        
+                        <!-- 系统简介 -->
+                        <el-card>
+                            <template #header>
+                                <span>🎯 系统简介</span>
+                            </template>
+                            <div style="line-height:1.8;">
+                                <p>本系统为<strong>工程企业管理系统</strong>，专为施工、制造等工程类企业设计。</p>
+                                <p>系统集成了材料管理、地点管理、物资转运、机械设备管理等核心业务模块，帮助企业实现数字化管理。</p>
+                            </div>
+                        </el-card>
+                        
+                        <el-card>
+                            <template #header>
+                                <span>📋 最近活动</span>
+                            </template>
+                            <el-timeline>
+                                <el-timeline-item timestamp="今天" placement="top">
+                                    <el-card>
+                                        <h4>系统登录</h4>
+                                        <p>{{ currentUser.username }} 于 {{ loginTime }} 登录系统</p>
+                                    </el-card>
+                                </el-timeline-item>
+                                <el-timeline-item timestamp="近期" placement="top" v-if="currentUser.role === 'admin'">
+                                    <el-card>
+                                        <h4>材料管理</h4>
+                                        <p>当前系统中共有 {{ materials.length }} 种材料，分布在 {{ locationCount }} 个存放地点</p>
+                                    </el-card>
+                                </el-timeline-item>
+                                <el-timeline-item timestamp="近期" placement="top" v-if="currentUser.role === 'admin'">
+                                    <el-card>
+                                        <h4>物资转运</h4>
+                                        <p>今日已完成 {{ todayTransfersCount }} 次转运任务</p>
+                                    </el-card>
+                                </el-timeline-item>
+                            </el-timeline>
+                        </el-card>
+                    </div>
+                    
+                    <!-- 材料管理页面 -->
+                    <div v-if="activeMenu === 'materials' && currentUser.role === 'admin'">
+                        <h2 style="margin-bottom:20px;">📦 材料管理</h2>
+                        <div class="operation-buttons">
+                            <el-button type="primary" @click="openMaterialDialog">
+                                <i class="el-icon-plus"></i> 新增材料
+                            </el-button>
+                            <el-button type="success" @click="refreshMaterials">
+                                <i class="el-icon-refresh"></i> 刷新列表
+                            </el-button>
+                            <el-input v-model="materialSearch" placeholder="搜索材料名称或存放地点" 
+                                     style="width:300px;margin-left:auto;" clearable>
+                                <template #prefix>
+                                    <i class="el-icon-search"></i>
+                                </template>
+                            </el-input>
+                        </div>
+                        
+                        <el-table :data="filteredMaterials" border stripe>
+                            <el-table-column type="index" label="序号" width="60" align="center"></el-table-column>
+                            <el-table-column prop="name" label="材料名称" width="180"></el-table-column>
+                            <el-table-column prop="location" label="存放地点" width="180">
+                                <template #default="scope">
+                                    <span class="location-tag">{{ scope.row.location }}</span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="stock" label="库存数量" width="120" align="center">
+                                <template #default="scope">
+                                    <el-tag :type="scope.row.stock > 100 ? 'success' : scope.row.stock > 50 ? 'warning' : 'danger'">
+                                        {{ scope.row.stock }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="createdAt" label="创建时间" width="180"></el-table-column>
+                            <el-table-column label="操作" width="150" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" @click="editMaterial(scope.row, scope.$index)">
+                                        编辑
+                                    </el-button>
+                                    <el-button size="small" type="danger" @click="deleteMaterial(scope.$index)">
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                        
+                        <!-- 存放地点统计 -->
+                        <el-card style="margin-top:20px;">
+                            <template #header>
+                                <span>🗺️ 存放地点分布</span>
+                            </template>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                <div v-for="(count, location) in locationStats" :key="location" 
+                                     style="background:#f5f7fa;padding:10px 15px;border-radius:6px;min-width:120px;">
+                                    <div style="font-weight:bold;color:#1890ff;">{{ location }}</div>
+                                    <div style="font-size:14px;color:#666;">{{ count }} 种材料</div>
+                                </div>
+                            </div>
+                        </el-card>
+                    </div>
+                    
+                    <!-- 地点管理页面 -->
+                    <div v-if="activeMenu === 'locations' && currentUser.role === 'admin'">
+                        <h2 style="margin-bottom:20px;">📍 地点管理</h2>
+                        <div class="operation-buttons">
+                            <el-button type="primary" @click="openLocationDialog">
+                                <i class="el-icon-plus"></i> 新增地点
+                            </el-button>
+                            <el-button type="success" @click="refreshLocations">
+                                <i class="el-icon-refresh"></i> 刷新列表
+                            </el-button>
+                            <el-input v-model="locationSearch" placeholder="搜索地点名称" 
+                                     style="width:300px;margin-left:auto;" clearable>
+                                <template #prefix>
+                                    <i class="el-icon-search"></i>
+                                </template>
+                            </el-input>
+                        </div>
+                        
+                        <el-table :data="filteredLocations" border stripe>
+                            <el-table-column type="index" label="序号" width="60" align="center"></el-table-column>
+                            <el-table-column prop="name" label="地点名称" width="180"></el-table-column>
+                            <el-table-column prop="type" label="地点类型" width="120">
+                                <template #default="scope">
+                                    <span class="category-tag" :class="getLocationTypeClass(scope.row.type)">
+                                        {{ scope.row.type }}
+                                    </span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="description" label="地点描述"></el-table-column>
+                            <el-table-column prop="materialCount" label="材料数量" width="100" align="center">
+                                <template #default="scope">
+                                    <el-tag :type="scope.row.materialCount > 0 ? 'success' : 'info'">
+                                        {{ scope.row.materialCount }}
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="createdAt" label="创建时间" width="180"></el-table-column>
+                            <el-table-column label="操作" width="150" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" @click="editLocation(scope.row, scope.$index)">
+                                        编辑
+                                    </el-button>
+                                    <el-button size="small" type="danger" @click="deleteLocation(scope.$index)"
+                                               :disabled="scope.row.materialCount > 0">
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                        
+                        <!-- 地点分类统计 -->
+                        <el-card style="margin-top:20px;">
+                            <template #header>
+                                <span>📊 地点分类统计</span>
+                            </template>
+                            <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                                <div v-for="(count, type) in locationTypeStats" :key="type" 
+                                     style="text-align:center;padding:15px;min-width:120px;">
+                                    <div style="font-size:28px;font-weight:bold;color:#1890ff;">{{ count }}</div>
+                                    <div style="font-size:14px;color:#666;">{{ type }}地点</div>
+                                </div>
+                            </div>
+                        </el-card>
+                    </div>
+                    
+                    <!-- 物资转运页面 -->
+                    <div v-if="activeMenu === 'transfers' && currentUser.role === 'admin'">
+                        <h2 style="margin-bottom:20px;">🚚 物资转运管理</h2>
+                        <div class="operation-buttons">
+                            <el-button type="primary" @click="openTransferDialog">
+                                <i class="el-icon-plus"></i> 新增转运
+                            </el-button>
+                            <el-button type="info" @click="exportTransfers">
+                                <i class="el-icon-download"></i> 导出数据
+                            </el-button>
+                        </div>
+                        
+                        <el-table :data="transfers" border stripe>
+                            <el-table-column type="index" label="序号" width="60" align="center"></el-table-column>
+                            <el-table-column prop="from" label="起点" width="150"></el-table-column>
+                            <el-table-column prop="to" label="终点" width="150"></el-table-column>
+                            <el-table-column prop="material" label="物资名称" width="150"></el-table-column>
+                            <el-table-column prop="quantity" label="数量" width="100" align="center"></el-table-column>
+                            <el-table-column prop="vehicle" label="运输车辆" width="150"></el-table-column>
+                            <el-table-column prop="freight" label="运费(元)" width="120" align="right">
+                                <template #default="scope">
+                                    {{ formatCurrency(scope.row.freight) }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="labor" label="人工费用(元)" width="120" align="right">
+                                <template #default="scope">
+                                    {{ formatCurrency(scope.row.labor) }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="总成本(元)" width="140" align="right">
+                                <template #default="scope">
+                                    <strong style="color:#f5222d;">
+                                        {{ formatCurrency(scope.row.freight + scope.row.labor) }}
+                                    </strong>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="createdAt" label="创建时间" width="180"></el-table-column>
+                            <el-table-column label="操作" width="120" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" @click="editTransfer(scope.row, scope.$index)">
+                                        编辑
+                                    </el-button>
+                                    <el-button size="small" type="danger" @click="deleteTransfer(scope.$index)">
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                    
+                    <!-- 机械管理页面 -->
+                    <div v-if="activeMenu === 'machines'">
+                        <h2 style="margin-bottom:20px;">🏗️ 机械管理中心</h2>
+                        <div class="operation-buttons">
+                            <el-button type="primary" @click="openMachineDialog">
+                                <i class="el-icon-plus"></i> 新增机械日志
+                            </el-button>
+                            <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+                                <span>总工时: <strong>{{ totalMachineHours }}</strong> 小时</span>
+                            </div>
+                        </div>
+                        
+                        <el-table :data="machines" border stripe>
+                            <el-table-column type="index" label="序号" width="60" align="center"></el-table-column>
+                            <el-table-column prop="name" label="机械名称" width="180"></el-table-column>
+                            <el-table-column prop="site" label="作业地点" width="150"></el-table-column>
+                            <el-table-column prop="hours" label="运作时长(小时)" width="140" align="center">
+                                <template #default="scope">
+                                    <el-tag :type="scope.row.hours > 8 ? 'danger' : scope.row.hours > 4 ? 'warning' : 'success'">
+                                        {{ scope.row.hours }}小时
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="log" label="工作日志" min-width="200"></el-table-column>
+                            <el-table-column prop="createdAt" label="记录时间" width="180"></el-table-column>
+                            <el-table-column label="操作" width="120" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" @click="editMachine(scope.row, scope.$index)"
+                                               v-if="currentUser.role === 'admin'">
+                                        编辑
+                                    </el-button>
+                                    <el-button size="small" type="danger" @click="deleteMachine(scope.$index)"
+                                               v-if="currentUser.role === 'admin'">
+                                        删除
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                        
+                        <!-- 照片上传演示 -->
+                        <el-card style="margin-top:20px;">
+                            <template #header>
+                                <span>📷 机械照片管理（演示）</span>
+                            </template>
+                            <el-upload
+                                class="upload-demo"
+                                action="#"
+                                multiple
+                                :limit="3"
+                                :on-exceed="handleExceed"
+                                :auto-upload="false">
+                                <template #trigger>
+                                    <el-button type="primary">选择机械照片</el-button>
+                                </template>
+                                <el-button type="success" style="margin-left:10px;">
+                                    上传到服务器
+                                </el-button>
+                                <template #tip>
+                                    <div class="el-upload__tip" style="margin-top:10px;">
+                                        支持上传机械作业现场照片，大小不超过5MB
+                                    </div>
+                                </template>
+                            </el-upload>
+                        </el-card>
+                    </div>
+                </el-main>
+            </el-container>
+        </el-container>
+        
+        <!-- 材料管理弹窗 -->
+        <el-dialog :title="materialDialogTitle" v-model="materialDialogVisible" width="500px">
+            <el-form :model="materialForm" label-width="100px">
+                <el-form-item label="材料名称" required>
+                    <el-input v-model="materialForm.name" placeholder="请输入材料名称"></el-input>
+                </el-form-item>
+                <el-form-item label="存放地点" required>
+                    <el-select v-model="materialForm.location" placeholder="请选择存放地点" style="width:100%;">
+                        <el-option v-for="location in locations" :key="location.name" 
+                                   :label="location.name" :value="location.name"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="库存数量" required>
+                    <el-input-number v-model="materialForm.stock" :min="0" style="width:100%;"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="materialDialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="saveMaterial">保存</el-button>
+                </span>
+            </template>
+        </el-dialog>
+        
+        <!-- 地点管理弹窗 -->
+        <el-dialog :title="locationDialogTitle" v-model="locationDialogVisible" width="500px">
+            <el-form :model="locationForm" label-width="100px">
+                <el-form-item label="地点名称" required>
+                    <el-input v-model="locationForm.name" placeholder="请输入地点名称"></el-input>
+                </el-form-item>
+                <el-form-item label="地点类型" required>
+                    <el-select v-model="locationForm.type" placeholder="请选择地点类型" style="width:100%;">
+                        <el-option label="仓库" value="仓库"></el-option>
+                        <el-option label="场地" value="场地"></el-option>
+                        <el-option label="办公室" value="办公室"></el-option>
+                        <el-option label="其他" value="其他"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="地点描述">
+                    <el-input v-model="locationForm.description" type="textarea" :rows="3" placeholder="请输入地点描述"></el-input>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="locationDialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="saveLocation">保存</el-button>
+                </span>
+            </template>
+        </el-dialog>
+        
+        <!-- 物资转运弹窗 -->
+        <el-dialog :title="transferDialogTitle" v-model="transferDialogVisible" width="600px">
+            <el-form :model="transferForm" label-width="100px">
+                <el-form-item label="起点" required>
+                    <el-select v-model="transferForm.from" placeholder="请选择起点" style="width:100%;">
+                        <el-option v-for="location in locations" :key="location.name" 
+                                   :label="location.name" :value="location.name"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="终点" required>
+                    <el-input v-model="transferForm.to" placeholder="例：枢纽三标"></el-input>
+                </el-form-item>
+                <el-form-item label="物资名称" required>
+                    <el-input v-model="transferForm.material" placeholder="例：夹板"></el-input>
+                </el-form-item>
+                <el-form-item label="数量" required>
+                    <el-input-number v-model="transferForm.quantity" :min="1" style="width:100%;"></el-input-number>
+                </el-form-item>
+                <el-form-item label="运输车辆" required>
+                    <el-input v-model="transferForm.vehicle" placeholder="例：9米6平板"></el-input>
+                </el-form-item>
+                <el-form-item label="运费(元)" required>
+                    <el-input-number v-model="transferForm.freight" :min="0" :step="50" style="width:100%;"></el-input-number>
+                </el-form-item>
+                <el-form-item label="人工费用(元)" required>
+                    <el-input-number v-model="transferForm.labor" :min="0" :step="50" style="width:100%;"></el-input-number>
+                </el-form-item>
+                <el-form-item label="总成本">
+                    <div style="font-size:18px;color:#f5222d;font-weight:bold;">
+                        {{ formatCurrency(transferForm.freight + transferForm.labor) }} 元
+                    </div>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="transferDialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="saveTransfer">保存</el-button>
+                </span>
+            </template>
+        </el-dialog>
+        
+        <!-- 机械管理弹窗 -->
+        <el-dialog :title="machineDialogTitle" v-model="machineDialogVisible" width="600px">
+            <el-form :model="machineForm" label-width="100px">
+                <el-form-item label="机械名称" required>
+                    <el-input v-model="machineForm.name" placeholder="例：挖掘机"></el-input>
+                </el-form-item>
+                <el-form-item label="作业地点" required>
+                    <el-input v-model="machineForm.site" placeholder="例：枢纽三标"></el-input>
+                </el-form-item>
+                <el-form-item label="运作时长" required>
+                    <el-input-number v-model="machineForm.hours" :min="0.5" :step="0.5" style="width:100%;">
+                        <template #suffix>小时</template>
+                    </el-input-number>
+                </el-form-item>
+                <el-form-item label="工作日志">
+                    <el-input v-model="machineForm.log" type="textarea" :rows="3" placeholder="记录工作内容和情况"></el-input>
+                </el-form-item>
+                <el-form-item label="机械照片">
+                    <el-upload
+                        class="upload-demo"
+                        action="#"
+                        :auto-upload="false">
+                        <template #trigger>
+                            <el-button type="primary">选择照片</el-button>
+                        </template>
+                        <div slot="tip" class="el-upload__tip">支持上传机械证件或现场作业照片</div>
+                    </el-upload>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <span class="dialog-footer">
+                    <el-button @click="machineDialogVisible = false">取消</el-button>
+                    <el-button type="primary" @click="saveMachine">保存</el-button>
+                </span>
+            </template>
+        </el-dialog>
+    </div>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Element Plus -->
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+    
+    <script>
+    const { createApp, ref, computed, onMounted } = Vue;
+    const { ElMessage, ElMessageBox } = ElementPlus;
+    
+    createApp({
+        setup() {
+            // 登录状态
+            const isLoggedIn = ref(false);
+            const loginForm = ref({ username: '', password: '' });
+            const currentUser = ref({ username: '', role: '' });
+            const loginTime = ref('');
+            
+            // 菜单状态
+            const activeMenu = ref('dashboard');
+            
+            // 地点管理数据
+            const locations = ref([
+                { id: 1, name: '仓库A区', type: '仓库', description: '主要存放钢筋、水泥等建筑材料', materialCount: 2, createdAt: '2024-01-15 10:30' },
+                { id: 2, name: '仓库B区', type: '仓库', description: '存放电线电缆、工具等', materialCount: 1, createdAt: '2024-01-16 14:20' },
+                { id: 3, name: '仓库C区', type: '仓库', description: '存放木材、夹板等', materialCount: 1, createdAt: '2024-01-17 09:15' },
+                { id: 4, name: '露天堆放区', type: '场地', description: '存放砂石、砖块等', materialCount: 1, createdAt: '2024-01-18 16:45' },
+                { id: 5, name: '危险品仓库', type: '仓库', description: '存放油漆、化学品等危险品', materialCount: 1, createdAt: '2024-01-19 11:20' },
+                { id: 6, name: '工具房', type: '办公室', description: '存放施工工具', materialCount: 0, createdAt: '2024-01-20 09:45' },
+            ]);
+            
+            const locationSearch = ref('');
+            const locationDialogVisible = ref(false);
+            const locationForm = ref({ name: '', type: '', description: '' });
+            const editingLocationIndex = ref(-1);
+            const locationDialogTitle = computed(() => 
+                editingLocationIndex.value === -1 ? '新增地点' : '编辑地点'
+            );
+            
+            // 材料管理数据 - 存放地点版本
+            const materials = ref([
+                { id: 1, name: '钢筋', location: '仓库A区', stock: 500, createdAt: '2024-01-15 10:30' },
+                { id: 2, name: '水泥', location: '仓库A区', stock: 800, createdAt: '2024-01-16 14:20' },
+                { id: 3, name: '夹板', location: '仓库C区', stock: 300, createdAt: '2024-01-17 09:15' },
+                { id: 4, name: '砂石', location: '露天堆放区', stock: 1200, createdAt: '2024-01-18 16:45' },
+                { id: 5, name: '电线电缆', location: '仓库B区', stock: 200, createdAt: '2024-01-19 11:20' },
+                { id: 6, name: '油漆涂料', location: '危险品仓库', stock: 150, createdAt: '2024-01-20 09:45' },
+            ]);
+            
+            const materialSearch = ref('');
+            const materialDialogVisible = ref(false);
+            const materialForm = ref({ name: '', location: '', stock: 0 });
+            const editingMaterialIndex = ref(-1);
+            const materialDialogTitle = computed(() => 
+                editingMaterialIndex.value === -1 ? '新增材料' : '编辑材料'
+            );
+            
+            // 物资转运数据
+            const transfers = ref([
+                { 
+                    id: 1, 
+                    from: '仓库A区', 
+                    to: '枢纽三标', 
+                    material: '夹板', 
+                    quantity: 50, 
+                    vehicle: '9米6平板', 
+                    freight: 200, 
+                    labor: 200, 
+                    createdAt: '2024-01-19 08:30' 
+                },
+                { 
+                    id: 2, 
+                    from: '仓库B区', 
+                    to: '工地A区', 
+                    material: '钢筋', 
+                    quantity: 100, 
+                    vehicle: '12米货车', 
+                    freight: 350, 
+                    labor: 150, 
+                    createdAt: '2024-01-19 14:20' 
+                }
+            ]);
+            
+            const transferDialogVisible = ref(false);
+            const transferForm = ref({ 
+                from: '', to: '', material: '', quantity: 1, vehicle: '', freight: 0, labor: 0 
+            });
+            const editingTransferIndex = ref(-1);
+            const transferDialogTitle = computed(() => 
+                editingTransferIndex.value === -1 ? '新增转运' : '编辑转运'
+            );
+            
+            // 机械管理数据
+            const machines = ref([
+                { 
+                    id: 1, 
+                    name: '挖掘机', 
+                    site: '枢纽三标', 
+                    hours: 3, 
+                    log: '土方开挖作业，工作正常', 
+                    createdAt: '2024-01-19 09:00' 
+                },
+                { 
+                    id: 2, 
+                    name: '起重机', 
+                    site: '工地A区', 
+                    hours: 5, 
+                    log: '吊装钢筋材料，完成10次吊装', 
+                    createdAt: '2024-01-19 10:30' 
+                }
+            ]);
+            
+            const machineDialogVisible = ref(false);
+            const machineForm = ref({ name: '', site: '', hours: 1, log: '' });
+            const editingMachineIndex = ref(-1);
+            const machineDialogTitle = computed(() => 
+                editingMachineIndex.value === -1 ? '新增机械日志' : '编辑机械日志'
+            );
+            
+            // 计算属性
+            const filteredMaterials = computed(() => {
+                if (!materialSearch.value) return materials.value;
+                const search = materialSearch.value.toLowerCase();
+                return materials.value.filter(item => 
+                    item.name.toLowerCase().includes(search) || 
+                    item.location.toLowerCase().includes(search)
+                );
+            });
+            
+            const filteredLocations = computed(() => {
+                if (!locationSearch.value) return locations.value;
+                const search = locationSearch.value.toLowerCase();
+                return locations.value.filter(item => 
+                    item.name.toLowerCase().includes(search) || 
+                    item.type.toLowerCase().includes(search) ||
+                    item.description.toLowerCase().includes(search)
+                );
+            });
+            
+            const todayTransfersCount = computed(() => {
+                const today = new Date().toISOString().split('T')[0];
+                return transfers.value.filter(t => t.createdAt.startsWith(today)).length;
+            });
+            
+            const totalMachineHours = computed(() => {
+                return machines.value.reduce((sum, item) => sum + item.hours, 0);
+            });
+            
+            const locationCount = computed(() => {
+                return locations.value.length;
+            });
+            
+            // 更新材料数量统计
+            const updateLocationMaterialCount = () => {
+                locations.value.forEach(location => {
+                    const count = materials.value.filter(material => material.location === location.name).length;
+                    location.materialCount = count;
+                });
+            };
+            
+            // 地点分类统计
+            const locationTypeStats = computed(() => {
+                const stats = {};
+                locations.value.forEach(item => {
+                    if (stats[item.type]) {
+                        stats[item.type]++;
+                    } else {
+                        stats[item.type] = 1;
+                    }
+                });
+                return stats;
+            });
+            
+            // 材料存放地点统计
+            const locationStats = computed(() => {
+                const stats = {};
+                materials.value.forEach(item => {
+                    if (stats[item.location]) {
+                        stats[item.location]++;
+                    } else {
+                        stats[item.location] = 1;
+                    }
+                });
+                return stats;
+            });
+            
+            // 获取地点类型CSS类
+            const getLocationTypeClass = (type) => {
+                switch(type) {
+                    case '仓库': return 'warehouse-tag';
+                    case '场地': return 'site-tag';
+                    case '办公室': return 'office-tag';
+                    default: return 'other-tag';
+                }
+            };
+            
+            // 方法
+            const handleLogin = () => {
+                if (!loginForm.value.username.trim()) {
+                    ElMessage.error('请输入用户名');
+                    return;
+                }
+                
+                isLoggedIn.value = true;
+                currentUser.value.username = loginForm.value.username;
+                currentUser.value.role = loginForm.value.username === 'admin' ? 'admin' : 'user';
+                
+                // 设置登录时间
+                const now = new Date();
+                loginTime.value = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2,'0')}-${now.getDate().toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+                
+                ElMessage.success(`欢迎 ${currentUser.value.username}，登录成功！`);
+                
+                // 重置登录表单
+                loginForm.value = { username: '', password: '' };
+            };
+            
+            const handleLogout = () => {
+                ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    isLoggedIn.value = false;
+                    currentUser.value = { username: '', role: '' };
+                    activeMenu.value = 'dashboard';
+                    ElMessage.success('已退出登录');
+                });
+            };
+            
+            const handleMenuSelect = (index) => {
+                if (currentUser.value.role === 'user' && ['materials', 'locations', 'transfers'].includes(index)) {
+                    ElMessage.warning('普通员工无此权限');
+                    activeMenu.value = 'dashboard';
+                    return;
+                }
+                activeMenu.value = index;
+            };
+            
+            // 地点管理方法
+            const openLocationDialog = (location = null, index = -1) => {
+                editingLocationIndex.value = index;
+                if (location) {
+                    locationForm.value = { ...location };
+                } else {
+                    locationForm.value = { name: '', type: '', description: '' };
+                }
+                locationDialogVisible.value = true;
+            };
+            
+            const saveLocation = () => {
+                if (!locationForm.value.name.trim() || !locationForm.value.type.trim()) {
+                    ElMessage.error('请填写完整信息');
+                    return;
+                }
+                
+                // 检查地点名称是否重复
+                const isDuplicate = locations.value.some((loc, idx) => 
+                    loc.name === locationForm.value.name && idx !== editingLocationIndex.value
+                );
+                
+                if (isDuplicate) {
+                    ElMessage.error('地点名称已存在，请使用其他名称');
+                    return;
+                }
+                
+                if (editingLocationIndex.value === -1) {
+                    // 新增
+                    const newLocation = {
+                        id: locations.value.length + 1,
+                        ...locationForm.value,
+                        materialCount: 0,
+                        createdAt: new Date().toLocaleString('zh-CN', { 
+                            year: 'numeric', 
+                            month: '2-digit', 
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })
+                    };
+                    locations.value.push(newLocation);
+                    ElMessage.success('地点添加成功');
+                } else {
+                    // 编辑
+                    const oldName = locations.value[editingLocationIndex.value].name;
+                    const newName = locationForm.value.name;
+                    
+                    // 如果地点名称改变，更新相关材料的地点信息
+                    if (oldName !== newName) {
+                        materials.value.forEach(material => {
+                            if (material.location === oldName) {
+                                material.location = newName;
+                            }
+                        });
+                    }
+                    
+                    locations.value[editingLocationIndex.value] = {
+                        ...locations.value[editingLocationIndex.value],
+                        ...locationForm.value
+                    };
+                    
+                    updateLocationMaterialCount();
+                    ElMessage.success('地点更新成功');
+                }
+                
+                locationDialogVisible.value = false;
+            };
+            
+            const editLocation = (location, index) => {
+                openLocationDialog(location, index);
+            };
+            
+            const deleteLocation = (index) => {
+                const location = locations.value[index];
+                
+                if (location.materialCount > 0) {
+                    ElMessage.error('该地点仍有材料存放，无法删除');
+                    return;
+                }
+                
+                ElMessageBox.confirm('确定要删除此地吗？', '警告', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    locations.value.splice(index, 1);
+                    ElMessage.success('地点删除成功');
+                });
+            };
+            
+            const refreshLocations = () => {
+                updateLocationMaterialCount();
+                ElMessage.success('地点列表已刷新');
+            };
+            
+            // 材料管理方法
+            const openMaterialDialog = (material = null, index = -1) => {
+                editingMaterialIndex.value = index;
+                if (material) {
+                    materialForm.value = { ...material };
+                } else {
+                    materialForm.value = { name: '', location: '', stock: 0 };
+                }
+                materialDialogVisible.value = true;
+            };
+            
+            const saveMaterial = () => {
+                if (!materialForm.value.name.trim() || !materialForm.value.location.trim()) {
+                    ElMessage.error('请填写完整信息');
+                    return;
+                }
+                
+                if (editingMaterialIndex.value === -1) {
+                    // 新增
+                    const newMaterial = {
+                        id: materials.value.length + 1,
+                        ...materialForm.value,
+                        createdAt: new Date().toLocaleString('zh-CN', { 
+                            year: 'numeric', 
+                            month: '2-digit', 
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })
+                    };
+                    materials.value.push(newMaterial);
+                    
+                    // 更新地点材料数量
+                    updateLocationMaterialCount();
+                    
+                    ElMessage.success('材料添加成功');
+                } else {
+                    // 编辑
+                    const oldLocation = materials.value[editingMaterialIndex.value].location;
+                    const newLocation = materialForm.value.location;
+                    
+                    materials.value[editingMaterialIndex.value] = {
+                        ...materials.value[editingMaterialIndex.value],
+                        ...materialForm.value
+                    };
+                    
+                    // 如果存放地点改变，更新地点材料数量
+                    if (oldLocation !== newLocation) {
+                        updateLocationMaterialCount();
+                    }
+                    
+                    ElMessage.success('材料更新成功');
+                }
+                
+                materialDialogVisible.value = false;
+            };
+            
+            const editMaterial = (material, index) => {
+                openMaterialDialog(material, index);
+            };
+            
+            const deleteMaterial = (index) => {
+                ElMessageBox.confirm('确定要删除此材料吗？', '警告', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    const deletedMaterial = materials.value[index];
+                    materials.value.splice(index, 1);
+                    
+                    // 更新地点材料数量
+                    updateLocationMaterialCount();
+                    
+                    ElMessage.success('材料删除成功');
+                });
+            };
+            
+            const refreshMaterials = () => {
+                ElMessage.success('材料列表已刷新');
+            };
+            
+            // 物资转运方法
+            const openTransferDialog = (transfer = null, index = -1) => {
+                editingTransferIndex.value = index;
+                if (transfer) {
+                    transferForm.value = { ...transfer };
+                } else {
+                    transferForm.value = { from: '', to: '', material: '', quantity: 1, vehicle: '', freight: 0, labor: 0 };
+                }
+                transferDialogVisible.value = true;
+            };
+            
+            const saveTransfer = () => {
+                if (!transferForm.value.from.trim() || !transferForm.value.to.trim() || 
+                    !transferForm.value.material.trim() || !transferForm.value.vehicle.trim()) {
+                    ElMessage.error('请填写完整信息');
+                    return;
+                }
+                
+                if (editingTransferIndex.value === -1) {
+                    // 新增
+                    const newTransfer = {
+                        id: transfers.value.length + 1,
+                        ...transferForm.value,
+                        createdAt: new Date().toLocaleString('zh-CN', { 
+                            year: 'numeric', 
+                            month: '2-digit', 
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })
+                    };
+                    transfers.value.push(newTransfer);
+                    ElMessage.success('转运记录添加成功');
+                } else {
+                    // 编辑
+                    transfers.value[editingTransferIndex.value] = {
+                        ...transfers.value[editingTransferIndex.value],
+                        ...transferForm.value
+                    };
+                    ElMessage.success('转运记录更新成功');
+                }
+                
+                transferDialogVisible.value = false;
+            };
+            
+            const editTransfer = (transfer, index) => {
+                openTransferDialog(transfer, index);
+            };
+            
+            const deleteTransfer = (index) => {
+                ElMessageBox.confirm('确定要删除此转运记录吗？', '警告', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    transfers.value.splice(index, 1);
+                    ElMessage.success('转运记录删除成功');
+                });
+            };
+            
+            const exportTransfers = () => {
+                ElMessage.success('导出功能演示（实际项目需对接后端）');
+            };
+            
+            // 机械管理方法
+            const openMachineDialog = (machine = null, index = -1) => {
+                editingMachineIndex.value = index;
+                if (machine) {
+                    machineForm.value = { ...machine };
+                } else {
+                    machineForm.value = { name: '', site: '', hours: 1, log: '' };
+                }
+                machineDialogVisible.value = true;
+            };
+            
+            const saveMachine = () => {
+                if (!machineForm.value.name.trim() || !machineForm.value.site.trim()) {
+                    ElMessage.error('请填写完整信息');
+                    return;
+                }
+                
+                if (editingMachineIndex.value === -1) {
+                    // 新增
+                    const newMachine = {
+                        id: machines.value.length + 1,
+                        ...machineForm.value,
+                        createdAt: new Date().toLocaleString('zh-CN', { 
+                            year: 'numeric', 
+                            month: '2-digit', 
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })
+                    };
+                    machines.value.push(newMachine);
+                    ElMessage.success('机械日志添加成功');
+                } else {
+                    // 编辑
+                    machines.value[editingMachineIndex.value] = {
+                        ...machines.value[editingMachineIndex.value],
+                        ...machineForm.value
+                    };
+                    ElMessage.success('机械日志更新成功');
+                }
+                
+                machineDialogVisible.value = false;
+            };
+            
+            const editMachine = (machine, index) => {
+                openMachineDialog(machine, index);
+            };
+            
+            const deleteMachine = (index) => {
+                ElMessageBox.confirm('确定要删除此机械日志吗？', '警告', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    machines.value.splice(index, 1);
+                    ElMessage.success('机械日志删除成功');
+                });
+            };
+            
+            const handleExceed = () => {
+                ElMessage.warning('最多只能上传3张照片');
+            };
+            
+            const formatCurrency = (value) => {
+                return new Intl.NumberFormat('zh-CN', { 
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2 
+                }).format(value);
+            };
+            
+            // 初始化
+            onMounted(() => {
+                // 初始化地点材料数量统计
+                updateLocationMaterialCount();
+            });
+            
+            return {
+                // 状态
+                isLoggedIn,
+                loginForm,
+                currentUser,
+                loginTime,
+                activeMenu,
+                
+                // 地点管理
+                locations,
+                locationSearch,
+                locationDialogVisible,
+                locationForm,
+                locationDialogTitle,
+                filteredLocations,
+                
+                // 材料管理
+                materials,
+                materialSearch,
+                materialDialogVisible,
+                materialForm,
+                materialDialogTitle,
+                filteredMaterials,
+                
+                // 物资转运
+                transfers,
+                transferDialogVisible,
+                transferForm,
+                transferDialogTitle,
+                
+                // 机械管理
+                machines,
+                machineDialogVisible,
+                machineForm,
+                machineDialogTitle,
+                
+                // 计算属性
+                todayTransfersCount,
+                totalMachineHours,
+                locationCount,
+                locationTypeStats,
+                locationStats,
+                
+                // 方法
+                handleLogin,
+                handleLogout,
+                handleMenuSelect,
+                getLocationTypeClass,
+                
+                // 地点管理方法
+                openLocationDialog,
+                saveLocation,
+                editLocation,
+                deleteLocation,
+                refreshLocations,
+                
+                // 材料管理方法
+                openMaterialDialog,
+                saveMaterial,
+                editMaterial,
+                deleteMaterial,
+                refreshMaterials,
+                
+                // 物资转运方法
+                openTransferDialog,
+                saveTransfer,
+                editTransfer,
+                deleteTransfer,
+                exportTransfers,
+                
+                // 机械管理方法
+                openMachineDialog,
+                saveMachine,
+                editMachine,
+                deleteMachine,
+                handleExceed,
+                formatCurrency
+            };
+        }
+    }).use(ElementPlus).mount('#app');
+    </script>
+</body>
+</html>
